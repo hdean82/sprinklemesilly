@@ -1,0 +1,1 @@
+(()=>{function init(){const h=document.getElementById('smsUnifiedHeaderV105');if(h){const sync=()=>document.documentElement.style.setProperty('--sms242-header-height',Math.ceil(h.getBoundingClientRect().height)+'px');sync();new ResizeObserver(sync).observe(h)}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();

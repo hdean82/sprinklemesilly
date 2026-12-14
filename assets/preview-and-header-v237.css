@@ -1,0 +1,35 @@
+
+html body #smsUnifiedHeaderV105 .sms228-socials a{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;display:grid!important;place-items:center!important;width:44px!important;height:44px!important}
+html body #smsUnifiedHeaderV105 .sms228-socials img{display:block!important;width:42px!important;height:42px!important;object-fit:contain!important;border:0!important;border-radius:0!important;box-shadow:none!important;max-width:none!important}
+html body #smsUnifiedHeaderV105#smsUnifiedHeaderV105::after{content:""!important;display:block!important;position:absolute!important;left:0!important;right:0!important;top:calc(100% - 1px)!important;height:36px!important;background:transparent url("/assets/icing-v228.svg") center top/1000px 36px repeat-x!important;border:0!important;filter:drop-shadow(0 3px 2px #84344d20)!important;pointer-events:none!important}
+html body .sweet-home-studio{padding:64px 24px!important;background:linear-gradient(120deg,#fff0c9,#fce2f0 52%,#d7f5ee)!important}
+html body .sweet-home-studio-inner{display:grid!important;grid-template-columns:1fr 1.05fr!important;align-items:center!important;gap:44px!important;max-width:1180px!important;margin:auto!important}
+html body .sweet-home-studio-copy .sms-builder-brand-logo{width:195px!important;max-width:50%!important;height:auto!important;margin:0 0 22px!important}
+html body .sweet-home-studio-copy h2{font-size:clamp(34px,4vw,52px)!important;line-height:1.1!important}
+html body .sweet-home-studio-copy>p{font-size:16px!important;line-height:1.75!important}
+html body .sweet-home-studio-preview.sms237-live-preview{display:block!important;min-height:0!important;height:auto!important;padding:0!important;border:6px solid #fff!important;border-radius:30px!important;overflow:hidden!important;background:#fff5fb!important;transform:rotate(1deg)!important;box-shadow:12px 14px 0 #b9e8df,0 20px 35px #89416d20!important}
+.sms237-preview-top{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 18px;background:#fff0cb;color:#7d3b60;font-weight:800;font-size:13px}
+.sms237-preview-top small{padding:6px 9px;border-radius:25px;background:#fff;color:#25857c;font-size:10px;letter-spacing:.07em}
+html body .sms237-live-preview iframe{display:block!important;width:100%!important;height:580px!important;border:0!important;max-width:100%!important;background:#fff8f5!important}
+html body.sweet-home-embed{margin:0!important;padding:0!important;overflow:hidden!important}
+html body.sweet-home-embed>:not(.sweet-live-demo){display:none!important}
+html body.sweet-home-embed .sweet-live-demo{display:flex!important;flex-direction:column!important;height:580px!important;max-height:none!important;padding:0!important;box-sizing:border-box!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% 35%,#fffaf0,#ffedf7 65%,#e2f9f1)!important}
+html body.sweet-home-embed .sweet-demo-title{display:none!important}
+html body.sweet-home-embed .sweet-demo-stage{display:grid!important;place-items:center!important;flex:1!important;min-height:0!important;overflow:hidden!important;padding:8px!important}
+html body.sweet-home-embed .sweet-demo-stage #art{display:block!important;width:100%!important;height:100%!important;max-height:380px!important}
+html body.sweet-home-embed .sweet-demo-controls{display:block!important;padding:14px 16px!important;background:#fffefa!important;border-top:2px dashed #e6bad2!important;flex:0 0 auto!important}
+html body.sweet-home-embed .sweet-demo-controls>span{font-size:12px!important;color:#864d70!important}
+html body.sweet-home-embed .sweet-demo-styles{display:flex!important;gap:8px!important;margin:10px 0!important}
+html body.sweet-home-embed .sweet-demo-styles button{flex:1;min-height:44px!important;border:2px solid #e0b3cd!important;border-radius:13px!important;background:#fff1f8!important;color:#8a3e69!important;font-size:12px!important;font-weight:800!important;padding:8px 5px!important}
+html body.sweet-home-embed .sweet-demo-styles button[aria-pressed=true]{background:#d73e8e!important;border-color:#bd347d!important;color:#fff!important;box-shadow:0 3px 0 #ab316f}
+html body.sweet-home-embed .sweet-demo-colors{display:flex!important;justify-content:center!important;gap:15px!important;margin:12px 0 5px!important}
+html body.sweet-home-embed .sweet-demo-colors button{width:44px!important;height:44px!important;min-height:44px!important;border:4px solid #fff!important;border-radius:50%!important;background:linear-gradient(120deg,var(--swatch-a) 50%,var(--swatch-b) 50%)!important;box-shadow:0 0 0 1px #d7acc7!important}
+html body.sweet-home-embed .sweet-demo-colors button[aria-pressed=true]{box-shadow:0 0 0 3px #258e87!important}
+html body.sweet-home-embed .sweet-demo-open{display:none!important}
+@media(max-width:760px){html body .sweet-home-studio-inner{grid-template-columns:1fr!important;gap:28px!important}html body .sweet-home-studio{padding:42px 18px!important}html body .sweet-home-studio-copy .sms-builder-brand-logo{width:160px!important}html body .sweet-home-studio-preview.sms237-live-preview{transform:none!important;box-shadow:7px 8px 0 #b9e8df!important}html body #smsUnifiedHeaderV105#smsUnifiedHeaderV105::after{height:26px!important;background-size:800px 26px!important}
+html body .sms131-studio-launcher{width:54px!important;height:54px!important;min-height:54px!important;padding:5px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;font-size:0!important;border-radius:50%!important;box-sizing:border-box!important;gap:0!important}
+html body .sms131-studio-launcher :is(.sms140-launch-art,.sms-silly-builder-icon,.sms-builder-logo-launch){display:block!important;width:40px!important;height:40px!important;min-width:0!important;margin:0!important}
+html body .sms131-studio-launcher img{display:block!important;width:40px!important;height:40px!important;object-fit:contain!important}
+html body .sms131-studio-launcher :is(.sms140-launch-copy,.sms140-launch-label){display:none!important}}
+
+@media(max-width:760px){html body .sms131-studio-launcher *{font-size:0!important}}

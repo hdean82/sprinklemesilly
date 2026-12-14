@@ -1,0 +1,20 @@
+
+html body #smsUnifiedHeaderV105{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22480%22%20height%3D%22120%22%20viewBox%3D%220%200%20480%20120%22%3E%3Cg%20opacity%3D%22.48%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22m115%2022%207%2010m212%2066%2010-4m110-50%207%209%22%20stroke%3D%22%23f39bc5%22%2F%3E%3Cpath%20d%3D%22m167%2072%2010-5m203-49%205%2012%22%20stroke%3D%22%2371d0c0%22%2F%3E%3Cpath%20d%3D%22m143%2041%204%2012m152-37%2011%203m129%2073%205%2010%22%20stroke%3D%22%23ffd05a%22%2F%3E%3Cpath%20d%3D%22m213%2034%208-7m37%2070%2010%205%22%20stroke%3D%22%23bfa0e8%22%2F%3E%3Cpath%20d%3D%22m192%20100%205-9m153-44%2010%203%22%20stroke%3D%22%2380c9ed%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),linear-gradient(110deg,#fff8e9,#fff0f8 55%,#e7fbf7)!important;background-size:480px 120px,100% 100%!important;background-repeat:repeat,no-repeat!important}
+html body.sms-boutique .hero#home{padding-top:0!important}
+html body.sms-boutique .hero#home .hero-inner{padding-top:34px!important}
+html body.sms-boutique .hero#home .hero-inner>div:first-child{padding-top:0!important;margin-top:0!important}
+html body.sms-boutique .hero#home .sms239-home-logo{margin-top:0!important;margin-bottom:20px!important}
+.sms241-try-live{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:110px;padding:9px 13px;border:2px solid #a8d9ce;border-radius:30px;background:#fff;color:#277e76!important;font-size:11px;font-weight:800;letter-spacing:.04em;text-decoration:none;box-shadow:0 3px 0 #cae8df;white-space:nowrap}
+.sms241-try-live:hover{background:#dff8ee}
+.sms241-try-live:focus-visible{outline:3px solid #cc3c89;outline-offset:4px}
+@media(max-width:960px){
+html body #smsUnifiedHeaderV105 .sms-unified-header-v105__inner{display:grid!important;grid-template-columns:96px minmax(0,1fr)!important;grid-template-rows:44px 44px!important;gap:6px 10px!important;padding:7px 12px!important;min-height:0!important;height:auto!important;align-items:center!important}
+html body #smsUnifiedHeaderV105 .sms-unified-header-v105__brand{grid-column:1!important;grid-row:1/3!important;width:96px!important;height:96px!important;min-height:0!important;margin:0!important;align-self:center!important}
+html body #smsUnifiedHeaderV105 .sms228-socials{grid-column:2!important;grid-row:1!important;justify-content:flex-end!important;margin:0!important;justify-self:end!important}
+html body #smsUnifiedHeaderV105 .sms-unified-header-v105__mobile{grid-column:2!important;grid-row:2!important;display:flex!important;width:auto!important;min-width:0!important;justify-content:flex-end!important;align-items:center!important;gap:7px!important;margin:0!important}
+html body #smsUnifiedHeaderV105 .sms-unified-order-v105--mobile{font-size:11px!important;min-height:44px!important;padding:9px 12px!important;white-space:nowrap!important}
+html body #smsUnifiedHeaderV105 .sms-unified-menu-button-v105{width:44px!important;height:44px!important;min-width:44px!important}
+html body #smsUnifiedHeaderV105 .sms-unified-header-v105__desktop{display:none!important}
+}
+@media(max-width:760px){html body.sms-boutique .hero#home .hero-inner{padding-top:28px!important;padding-bottom:35px!important;min-height:0!important}html body.sms-boutique .hero#home .sms239-home-logo{margin-bottom:18px!important}.sms237-preview-top{padding:10px 12px;gap:8px}.sms237-preview-top>span{font-size:12px}.sms241-try-live{font-size:10px;min-width:100px;padding:8px 10px}}
+@media(max-width:380px){html body #smsUnifiedHeaderV105 .sms-unified-header-v105__inner{grid-template-columns:76px minmax(0,1fr)!important;padding-inline:8px!important;gap:6px 8px!important}html body #smsUnifiedHeaderV105 .sms-unified-header-v105__brand{width:76px!important;height:85px!important}html body #smsUnifiedHeaderV105 .sms-unified-header-v105__mobile{gap:5px!important}html body #smsUnifiedHeaderV105 .sms-unified-order-v105--mobile{font-size:10px!important;padding-inline:9px!important}}

@@ -1,0 +1,22 @@
+
+body{background:#fff4fa;padding:14px;color:#613448}
+.sheet{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:24px;border:2px solid #df9ec2;border-radius:28px;box-shadow:6px 7px 0 #d8c1f1;padding:24px;max-width:1060px;background:linear-gradient(135deg,#fff,#fffdf3)}
+.sheet>.kicker,.sheet>h1,.sheet>.tools,.sheet>nav,.sheet>footer{grid-column:1/-1}
+.sheet>.kicker{justify-self:start;background:#ffdb6a;color:#71374e;font-size:11px}
+.sheet>h1{font-size:clamp(30px,4vw,43px);color:#bd3981;letter-spacing:-.025em;margin-bottom:4px}
+.sheet>.stage{grid-column:1;grid-row:5/10;align-self:start;position:sticky;top:14px;min-height:300px;display:grid;place-items:center;border:2px solid #eac0d6;background:linear-gradient(140deg,#fce0ef,#e2f8f3);box-shadow:0 6px 0 #f1d3e3}
+.sheet>.count,.sheet>h2,.sheet>#copy,.sheet>.note,.sheet>.next{grid-column:2}
+.sheet>.count{margin-top:0;color:#a63e7e;letter-spacing:.08em}
+.sheet>h2{font-size:26px;color:#267f83;margin:0}
+.sheet>#copy{font-size:15px;line-height:1.75}
+.sheet>.note{font-size:13px;background:#fff2c5;border:1px solid #e8c675}
+.sheet>.next{justify-self:start;background:#dc3f91;color:white;border-color:#bd347d;box-shadow:0 4px 0 #b53379}
+button,select{border-color:#dba6c5;box-shadow:0 3px 0 #ecc5dc;background:#fff7fb;color:#883b69}
+button[aria-pressed=true]{border-color:#b5347b;box-shadow:0 2px 0 #a63573;background:#db4597}
+nav{gap:8px;border-top:1px dashed #e9bad3;padding-top:16px;margin-top:8px}
+.tools{align-items:center;margin:12px 0}
+.tools button:last-child{margin-left:auto;background:#e2f8f2;color:#267d7f}
+.stage svg{max-height:none;overflow:visible}
+footer{border-top:1px dashed #e2bed2;padding-top:14px;color:#866074}
+@media(max-width:640px){.sheet{display:block;padding:18px}.sheet>.stage{position:static;min-height:0;margin:14px 0}.stage svg{max-height:290px}.sheet>.count{margin-top:20px}.sheet>h2{font-size:24px}.sheet>.next{margin-top:8px}nav button{font-size:13px;padding:9px}.tools button:last-child{margin-left:0}}
+@media print{.sheet{display:block}.sheet>.stage{position:static;max-width:400px}}
