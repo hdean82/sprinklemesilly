@@ -1,0 +1,17 @@
+/* Cake guides restyled to match the site (blush, white and gold). Loaded last, so it overrides the old guide styles. */
+html,body{background:#FFFAF9!important;font-family:'Jost',system-ui,sans-serif!important;color:#33262A!important}
+body::before,body::after{display:none!important}
+.sheet{background:#FFFFFF!important;border:1px solid #F3DDE0!important;border-radius:4px!important;box-shadow:none!important}
+.kicker{background:none!important;color:#8A6A2F!important;font:500 12px 'Jost',sans-serif!important;letter-spacing:.2em!important;padding:0!important;border:0!important;box-shadow:none!important}
+.sheet h1,.sheet h2{font-family:'Cormorant Garamond',Georgia,serif!important;font-weight:600!important;color:#33262A!important;letter-spacing:0!important;text-shadow:none!important}
+.sheet h1{font-size:34px!important;line-height:1.1!important}.sheet h2{font-size:26px!important;line-height:1.15!important}
+.sheet p{color:#5E4C50!important;font-family:'Jost',sans-serif!important}
+.sheet label,.sheet .tools{font-family:'Jost',sans-serif!important;color:#33262A!important;font-weight:500!important}
+.sheet button,.sheet select,.sheet .tools a{font:500 14px 'Jost',sans-serif!important;color:#33262A!important;background:#FFFFFF!important;border:1px solid #C6A15B!important;border-radius:2px!important;box-shadow:none!important;transform:none!important;text-shadow:none!important}
+.sheet button[aria-current],.sheet button[aria-current="step"],.sheet button[aria-pressed="true"],.sheet button[aria-selected="true"],.sheet button.active,.sheet button.on,.sheet .next{background:#F2C4CE!important;color:#33262A!important}
+.sheet .next{letter-spacing:.14em!important;text-transform:uppercase!important;padding:14px 24px!important}
+.stage{background:#FDF1F3!important;border:1px solid #F3DDE0!important;border-radius:4px!important;box-shadow:none!important}
+.count{color:#8A6A2F!important;font:500 12px 'Jost',sans-serif!important;letter-spacing:.2em!important}
+.note{background:#FDF1F3!important;border:1px solid #F3DDE0!important;border-radius:4px!important;color:#5E4C50!important;font-weight:400!important;text-transform:none!important;box-shadow:none!important}
+.sheet footer{color:#5E4C50!important;border-color:#F3DDE0!important;font-family:'Jost',sans-serif!important}
+.sheet hr,.sheet nav,.sheet .tools{border-color:#F3DDE0!important}
