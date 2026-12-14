@@ -358,17 +358,26 @@ def contact():
 
 
 # ---------------------------------------------------------------- Order
-POLICIES = [('Requests & availability', 'Submitting this form does not book or reserve your date. I’ll personally review your request and aim to reply within 2 business days to confirm availability.'),
-            ('Your confirmed pickup window', 'Please arrive during your confirmed pickup window. Orders not collected within that window are forfeited, including all payments made. If you’re running late, contact Heather before your pickup window ends.'),
-            ('Payments', 'Payment is due when you receive your invoice. Your order isn’t confirmed until I’ve approved your date and received the required payment. Unpaid invoices don’t reserve a date.'),
-            ('If you need to cancel', 'Payments for customer cancellations are nonrefundable. Instead, the amount you’ve paid will be credited to your Sprinkle Me Silly account for a future order, subject to availability. Credits expire 1 year from the date they’re issued.'),
-            ('If I have to cancel', 'I receive dialysis and manage a serious ongoing health condition. I plan carefully, but an unexpected health emergency, illness or severe weather may mean I cannot complete an order. If I have to cancel, you’ll be offered a full refund or a credit valid for 1 year. I’ll contact you as soon as possible. Thank you for understanding.'),
-            ('Food allergies', 'My home kitchen is not allergen-free. Products may contain or come into contact with milk, eggs, peanuts, tree nuts, soy, and wheat. Tell me about any allergies before ordering; I can’t guarantee allergen-free treats.'),
-            ('Handmade cake designs', 'Every cake is handmade and uniquely created. While I’ll do my best to bring your inspiration to life, slight variations in colors, decorations, and overall design are normal. That’s part of what makes each creation special! Have a favorite design? Each photo in my <a href="portfolio.html">cake and treat galleries</a> has a number (like PC025 or CP012). Add that reference to your Order Request wherever you can include design details, or share the number when you message me!')]
+POL = json.load(open(os.path.join(ROOT, 'tools', 'policies.json'), encoding='utf-8'))
+EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u2661\u2665]')
+
+
+def rich(h):
+    """Dream Cake Builder rich text, cut down to plain formatting tags."""
+    h = EMOJI.sub('', h or '')
+    h = re.sub(r'<(/?)(b|i|u|strong|em|br|div|p|ul|ol|li)\b[^>]*>', lambda m: '\x00' + m.group(1) + m.group(2).lower() + '\x01', h, flags=re.I)
+    h = re.sub(r'<[^>]*>', '', h).replace('\x00', '<').replace('\x01', '>')
+    return re.sub(r'(<br>\s*)?\s+(?=<br>|$)', lambda m: m.group(1) or '', h).strip()
+
+
+def policies_html():
+    out = ''.join(f'<h4>{E(x["t"])}</h4><div class="rich">{rich(x["h"])}</div>' for x in POL['policies'])
+    if POL.get('terms'):
+        out += f'<h4>Terms &amp; Conditions</h4><div class="rich">{rich(POL["terms"])}</div>'
+    return out
 
 
 def order():
-    pol = ''.join(f'<h4>{E(a)}</h4><p>{b}</p>' for a, b in POLICIES)
     body = hero('Order Request', 'Request a <span class="accent">Cake</span>',
                 ['Custom cakes from $185 · At least 14 days’ notice', 'A request doesn’t reserve your date. I aim to reply within 2 business days.'],
                 btn('#cake-enquiry', 'Start My Request') + btn('#before-you-order', 'Before You Order', 'ghost'), 'heather-flower.jpg',
@@ -377,8 +386,9 @@ def order():
 <details class="qa" id="before-you-order"><summary>Before you order</summary><div class="a">
 <h3>Before I get this cake party started!</h3>
 <p>Thank you for supporting my little cake hobby! Sprinkle Me Silly isn’t a full-time bakery. I’m a hobby baker who takes on a limited number of custom projects when my schedule allows. Please read these important details before sending your Order Request.</p>
-{pol}
-<p>Thanks for understanding and trusting me with your celebration! Love, Heather</p></div></details>
+<h4>Requests &amp; availability</h4><p>Submitting this form does not book or reserve your date. I’ll personally review your request and aim to reply within 2 business days to confirm availability.</p>
+<div id="live-policies" data-shop="sprinklemesilly">{policies_html()}</div>
+<h4>Have a favorite design?</h4><p>Each photo in my <a href="portfolio.html">cake and treat galleries</a> has a number (like PC025 or CP012). Add that reference to your Order Request wherever you can include design details, or share the number when you message me!</p></div></details>
 <details class="qa" id="cake-picks"><summary>View your Cake Picks</summary><div class="a">
 <p>Paste saved image numbers into “Tell us about your cake.” <a href="portfolio.html">Browse the Cake Gallery</a></p>
 <label for="picks-box" style="font-weight:500;color:var(--ink)">Image numbers for your request</label>

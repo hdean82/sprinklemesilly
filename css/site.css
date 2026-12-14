@@ -170,3 +170,9 @@ textarea{min-height:140px;resize:vertical}
 .site-footer .social{display:flex;flex-wrap:wrap;gap:0 20px}
 .site-footer .social a{text-decoration:underline}
 .site-footer .legal{border-top:1px solid #5E4C50;padding:18px 24px 28px;font-size:14px;color:#D9BFC4}
+
+/* Policies pulled from Dream Cake Builder */
+.rich{color:var(--muted)}
+.rich b,.rich strong{color:var(--ink);font-weight:500}
+#live-policies{display:flex;flex-direction:column;gap:12px}
+#live-policies h4{margin-top:10px}

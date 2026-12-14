@@ -111,6 +111,34 @@
     else statusEl.textContent = 'Select the text and copy it by hand.';
   }
 
+  /* Policies and payment numbers come live from Dream Cake Builder, so a change there shows here by itself.
+     The page already holds a copy from the last build, used if this lookup fails. */
+  var polBox = $('#live-policies'), nums = $$('[data-dcb]');
+  if (polBox || nums.length) {
+    var SB = 'https://gcorvodfcxhumesttwvj.supabase.co', PK = 'sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
+    var OK = { B: 1, I: 1, U: 1, STRONG: 1, EM: 1, BR: 1, DIV: 1, P: 1, UL: 1, OL: 1, LI: 1 };
+    var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{2661}\u{2665}]/gu;
+    function clean(node, into) {
+      Array.prototype.forEach.call(node.childNodes, function (n) {
+        if (n.nodeType === 3) into.appendChild(document.createTextNode(n.nodeValue.replace(EMOJI, '')));
+        else if (n.nodeType === 1) { if (OK[n.tagName]) { var el = document.createElement(n.tagName); into.appendChild(el); clean(n, el); } else if (n.tagName !== 'SCRIPT' && n.tagName !== 'STYLE') clean(n, into); }
+      });
+    }
+    function richNode(h) { var d = document.createElement('div'); d.className = 'rich'; clean(new DOMParser().parseFromString(String(h || ''), 'text/html').body, d); return d; }
+    fetch(SB + '/rest/v1/rpc/shop_policies', { method: 'POST', headers: { apikey: PK, Authorization: 'Bearer ' + PK, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: 'sprinklemesilly' }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        nums.forEach(function (el) { var v = d[el.getAttribute('data-dcb')]; if (v !== null && v !== undefined && String(v) !== '') el.textContent = String(v); });
+        if (!polBox || !d.policies || !d.policies.length) return;
+        var frag = document.createDocumentFragment();
+        d.policies.concat(d.terms ? [{ t: 'Terms & Conditions', h: d.terms }] : []).forEach(function (p) {
+          var h = document.createElement('h4'); h.textContent = p.t; frag.appendChild(h); frag.appendChild(richNode(p.h));
+        });
+        polBox.textContent = ''; polBox.appendChild(frag);
+      }).catch(function () {});
+  }
+
   /* FAQ search */
   var fs = $('#faq-search');
   if (fs) fs.addEventListener('input', function () {

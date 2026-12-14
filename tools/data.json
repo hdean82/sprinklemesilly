@@ -6247,19 +6247,19 @@
 },
 {
 "q": "How and when do I pay?",
-"a": "<p>You'll receive an invoice with the payment instructions and amount due. <strong>Payment is due when you receive your invoice.</strong> Unpaid invoices don't reserve dates, and I don't accept checks. Please check the event date, flavors, and design details before paying.</p>"
+"a": "<p>You'll receive an invoice with the payment instructions and amount due. Orders under $<span data-dcb=\"fullUnder\">200</span>, or within 2 weeks of the event, require full payment. Orders $<span data-dcb=\"fullUnder\">200</span> and up require a <span data-dcb=\"depositPct\">50</span>% nonrefundable retainer to book, and the remaining balance is due at least <span data-dcb=\"finalDays\">7</span> days before your event.</p><p>Unpaid invoices don't reserve dates, missed payment deadlines may result in cancellation, and I don't accept checks. Please check the event date, flavors, and design details before paying.</p>"
 },
 {
 "q": "Can I change my order or event date?",
-"a": "<p>Please reach out as soon as possible. Small design changes or date changes may be possible, but they depend on my schedule and how much work has already been done. Changes aren't guaranteed.</p>"
+"a": "<p>Please reach out as soon as possible. Small changes may be possible up to one week before your event, depending on supplies and work already completed. Major changes aren't guaranteed.</p><p>One date change may be considered at no charge, subject to availability. If your new date isn't available, the cancellation policy applies.</p>"
 },
 {
 "q": "What happens if I cancel?",
-"a": "<p>Payments for customer cancellations are <strong>nonrefundable</strong>. Instead, the amount you've paid becomes a credit for a future Sprinkle Me Silly order, subject to availability. <strong>Credits expire 1 year after they're issued.</strong></p>"
+"a": "<p>Customer cancellations receive a credit toward a future Sprinkle Me Silly order rather than a refund. Credits expire one year after they're issued and are subject to availability.</p>"
 },
 {
 "q": "What if Heather needs to cancel?",
-"a": "<p>If illness, an emergency, or severe weather means I can't fulfill your order, I'll let you know as soon as possible. You'll be offered a <strong>full refund or a credit valid for 1 year</strong>.</p>"
+"a": "<p>If illness, an emergency, or severe weather means I can't fulfill your order, I'll let you know as soon as possible. You'll receive a full refund through your original payment method.</p>"
 },
 {
 "q": "What if there's an issue with my order?",
@@ -6289,7 +6289,7 @@
 },
 {
 "q": "What if I'm running late for pickup?",
-"a": "<p>Please text me right away. Pickups are scheduled around other commitments, so I may not be able to wait or hold an order after the agreed time.</p>"
+"a": "<p>Please text me right away. Pickups are scheduled around other commitments, so I may not be able to wait or hold an order after the agreed time. Missed pickups don't qualify for a refund.</p>"
 },
 {
 "q": "What's the safest way to transport and store my cake?",
