@@ -39,6 +39,7 @@ h2{font-size:1.05rem;font-weight:600}
   <dl class="where">
     <dt>When</dt><dd id="when-text">Date to be announced</dd>
     <dt>Where</dt><dd id="where-text">Place to be announced</dd>
+    <dt>Coming</dt><dd id="top-count">No one yet</dd>
   </dl>
 </header>
 
@@ -240,6 +241,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
       $('n-'+c.k).textContent=counts[c.k];
       $('b-'+c.k).style.width=max?Math.round(counts[c.k]/max*100)+'%':'0';
     });
+    $('top-count').textContent=g.length?heads+(heads===1?' person':' people')+' ('+g.length+(g.length===1?' sign-up)':' sign-ups)'):'No one yet';
     $('heads').textContent=g.length?heads+(heads===1?' person coming':' people coming'):'No one on the list yet';
 
     var min=Math.min.apply(null,CATS.map(function(c){return counts[c.k]}));
