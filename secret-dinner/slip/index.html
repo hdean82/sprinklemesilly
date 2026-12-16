@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Secret Dinner Score Slip</title>
+<style>
+:root{--ink:#15261f;--muted:#586a61;--line:#9aa9a1;--pine:#1f5a45;--berry:#a3273d}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f3;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.bar a{color:var(--pine)}
+button{font:inherit;font-weight:600;color:#fff;background:var(--berry);border:0;border-radius:6px;padding:10px 16px;cursor:pointer}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px}
+h1{margin:0;font-size:1.7rem}
+.sub{color:var(--muted);margin:2px 0 14px}
+.name{display:flex;gap:8px;align-items:end;margin-bottom:14px}
+.name span{font-weight:600}.name i{flex:1;border-bottom:1px solid var(--ink);height:1.4em}
+.rules{margin:0 0 14px;padding-left:1.2em;font-size:.95rem}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid var(--line);padding:0;text-align:left;vertical-align:middle}
+th{background:#eef3ef;font-size:.85rem;padding:6px 8px}
+td.n{width:44px;text-align:center;font-weight:700;font-size:1.1rem}
+td.g{height:44px}
+td.p{width:60px}
+.foot{margin-top:12px;font-size:.9rem;color:var(--muted)}
+@media print{body{background:#fff}.bar{display:none}.wrap{padding:0;max-width:none}.sheet{border:0;padding:0}td.g{height:46px}@page{margin:.5in}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><a href="../">Back to the Secret Dinner page</a><button type="button" onclick="window.print()">Print this slip</button></div>
+  <div class="sheet">
+    <h1>Secret Dinner Score Slip</h1>
+    <p class="sub">Christmas Eve at Ashli's House</p>
+    <div class="name"><span>Name</span><i></i></div>
+    <ol class="rules">
+      <li>Taste each numbered dish and write at least 2 ingredients you taste.</li>
+      <li>Skip your own dish.</li>
+      <li>At the end, each cook reads out the real ingredients. One point for each one you got.</li>
+    </ol>
+    <table>
+      <thead><tr><th>Dish</th><th>Ingredients I taste (2 or more)</th><th>Points</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="foot">Total points: ______ &nbsp;&nbsp; Bonus point for naming a sneaky ingredient. Rolls and extras earn a bonus too.</p>
+  </div>
+</div>
+<script>
+var b=document.getElementById('rows');
+for(var i=1;i<=12;i++){var tr=document.createElement('tr');tr.innerHTML='<td class="n">'+i+'</td><td class="g"></td><td class="p"></td>';b.appendChild(tr)}
+</script>
+</body>
+</html>
