@@ -143,6 +143,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
 </style>
 <section class="card" id="editor" aria-labelledby="edit-h">
   <h2 id="edit-h">Add yourself</h2>
+  <p id="close-note" class="secret muted" style="margin-top:4px">Sign-ups close at the end of Sunday, December 20.</p>
   <form id="guest-form" novalidate>
     <div class="row">
       <label class="f"><span>Name</span><input type="text" id="g-name" maxlength="40" autocomplete="off" placeholder="Name or family"></label>
@@ -276,6 +277,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     promise().then(function(){return load()}).then(function(){
       setStatus(okText);if(done)done();
     }).catch(function(e){
+      if(e&&e.message==='Sign-ups are closed.'){checkClosed();return}
       setStatus(e&&e.message==='The list is full.'?'The list is full.':'That did not save. Check your connection and try again.');
     }).then(function(){setBusy(false)});
   }
@@ -292,10 +294,20 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     run(function(){return call('POST','secret_dinner_guests',row)},"You're on the list.",resetForm);
   });
 
+  var CLOSES=new Date('2026-12-21T00:00:00-06:00').getTime();
+  function checkClosed(){
+    if(Date.now()<CLOSES)return false;
+    $('guest-form').hidden=true;
+    $('edit-h').textContent='Sign-ups are closed';
+    $('close-note').textContent='The list closed on Sunday, December 20.';
+    return true;
+  }
+
   resetForm();
+  checkClosed();
   $('empty').textContent='Loading the list...';
   load();
-  setInterval(function(){if(!document.hidden&&!busy)load()},20000);
+  setInterval(function(){checkClosed();if(!document.hidden&&!busy)load()},20000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&!busy)load()});
 })();
 </script>
