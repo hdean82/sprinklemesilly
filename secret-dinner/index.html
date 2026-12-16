@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Dinner</title>
+<meta name="robots" content="noindex">
+<link id="fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&display=swap">
+<style id="css">
+/* Layout: one narrow phone-first column. Rules, tally, extras, guest list, then the editor. */
+:root{--bg:#f2f6f3;--surface:#ffffff;--ink:#15261f;--muted:#586a61;--line:#d3ddd6;--pine:#1f5a45;--berry:#a3273d;--gold:#8f6410;
+--display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a16;--surface:#17251f;--ink:#e9f0eb;--muted:#9db0a5;--line:#2b3d34;--pine:#6fc3a2;--berry:#f08a9b;--gold:#e3b95a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1a16;--surface:#17251f;--ink:#e9f0eb;--muted:#9db0a5;--line:#2b3d34;--pine:#6fc3a2;--berry:#f08a9b;--gold:#e3b95a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+#root{max-width:560px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
+h2{font-size:1.05rem;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root" class="can-edit">
+
+<style>
+.top h1{font-size:2.3rem;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.top .kicker{color:var(--berry);font-weight:600;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px}
+.where{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:12px 0 0;font-size:.95rem}
+.where dt{color:var(--muted)}.where dd{margin:0;font-weight:500}
+</style>
+<header class="top">
+  <p class="kicker">Christmas</p>
+  <h1>Secret Dinner</h1>
+  <dl class="where">
+    <dt>When</dt><dd id="when-text">Date to be announced</dd>
+    <dt>Where</dt><dd id="where-text">Place to be announced</dd>
+  </dl>
+</header>
+
+<style>
+.rules ol{margin:8px 0 0;padding-left:1.3em}
+.rules li{margin:2px 0}
+.rules li::marker{color:var(--berry);font-weight:600}
+.rules p{margin:10px 0 0;font-size:.92rem}
+</style>
+<section class="card rules" aria-labelledby="rules-h">
+  <h2 id="rules-h">How it works</h2>
+  <ol>
+    <li>Bring a dish. Anything you want, from anywhere.</li>
+    <li>Don't tell anyone what it is.</li>
+    <li>Only say if it's a main, side or dessert.</li>
+  </ol>
+  <p class="muted">Extra credit if you also bring rolls, drinks, ice or plates.</p>
+</section>
+
+<style>
+.tally-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tally-head span{font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:center;margin-top:12px}
+.bars .lab{font-weight:500}
+.bars .track{height:12px;background:var(--bg);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.bars .fill{height:100%;width:0;transition:width .3s}
+.bars .num{font-family:var(--display);font-weight:800;font-size:1.25rem;font-variant-numeric:tabular-nums;min-width:1.2em;text-align:right}
+.f-main{background:var(--berry)}.f-side{background:var(--pine)}.f-dessert{background:var(--gold)}
+#hint{margin:14px 0 0;padding:8px 12px;border-left:3px solid var(--berry);background:var(--bg);font-weight:500;font-size:.95rem}
+</style>
+<section class="card" aria-labelledby="tally-h">
+  <div class="tally-head"><h2 id="tally-h">What's coming</h2><span id="heads">No one on the list yet</span></div>
+  <div class="bars">
+    <span class="lab">Mains</span><span class="track"><span class="fill f-main" id="b-main"></span></span><span class="num" id="n-main">0</span>
+    <span class="lab">Sides</span><span class="track"><span class="fill f-side" id="b-side"></span></span><span class="num" id="n-side">0</span>
+    <span class="lab">Desserts</span><span class="track"><span class="fill f-dessert" id="b-dessert"></span></span><span class="num" id="n-dessert">0</span>
+  </div>
+  <p id="hint">Mains, sides and desserts are all wide open.</p>
+</section>
+
+<style>
+.extras ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.extras li{border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}
+.extras b{display:block;font-weight:600}
+.extras span{font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
+.extras li.taken{border-color:var(--pine)}.extras li.taken span{color:var(--pine);font-weight:500}
+@media (max-width:360px){.extras ul{grid-template-columns:1fr}}
+</style>
+<section class="card extras" aria-labelledby="extras-h">
+  <h2 id="extras-h">Extra credit</h2>
+  <ul>
+    <li id="xl-rolls"><b>Rolls</b><span id="x-rolls">Still needed</span></li>
+    <li id="xl-drinks"><b>Drinks</b><span id="x-drinks">Still needed</span></li>
+    <li id="xl-ice"><b>Ice</b><span id="x-ice">Still needed</span></li>
+    <li id="xl-plates"><b>Plates and cups</b><span id="x-plates">Still needed</span></li>
+  </ul>
+</section>
+
+<style>
+#guests{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column}
+#guests li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;border-top:1px solid var(--line)}
+#guests .who{font-weight:600;overflow-wrap:anywhere}
+#guests .n{color:var(--muted);font-size:.9rem}
+#guests .tags{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+.tag{font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:4px;border:1px solid currentColor}
+.t-main{color:var(--berry)}.t-side{color:var(--pine)}.t-dessert{color:var(--gold)}.t-extra{color:var(--muted);font-weight:500}
+#guests .acts{margin-left:auto;display:none;gap:6px}
+.can-edit #guests .acts{display:flex}
+.link{background:none;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;font-size:.85rem;padding:3px 9px;cursor:pointer}
+.link:hover{border-color:var(--ink)}
+#empty{margin:10px 0 0}
+#ro-note{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:.92rem}
+.can-edit #ro-note{display:none}
+</style>
+<section class="card" aria-labelledby="list-h">
+  <h2 id="list-h">Who's in</h2>
+  <p id="empty" class="muted">Loading the list...</p>
+  <ul id="guests"></ul>
+</section>
+
+<style>
+#editor{display:none}
+.can-edit #editor{display:block}
+form{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+label.f,fieldset{display:flex;flex-direction:column;gap:6px;border:0;margin:0;padding:0;min-width:0}
+label.f>span,legend{font-size:.88rem;font-weight:600;padding:0}
+.row{display:grid;grid-template-columns:1fr 96px;gap:12px}
+input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pick{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer;background:var(--bg)}
+.pick:has(input:checked){border-color:var(--pine);box-shadow:inset 0 0 0 1px var(--pine)}
+.pick input{accent-color:var(--pine);width:17px;height:17px;margin:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.go{font:inherit;font-weight:600;color:#fff;background:var(--berry);border:0;border-radius:6px;padding:10px 16px;cursor:pointer}
+:root[data-theme="dark"] .go{color:#1b0a0e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .go{color:#1b0a0e}}
+.go:disabled{opacity:.55;cursor:default}
+#status{font-size:.9rem;margin:0;min-height:1.4em}
+.secret{font-size:.88rem;margin:0}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;font-size:.92rem}
+</style>
+<section class="card" id="editor" aria-labelledby="edit-h">
+  <h2 id="edit-h">Add yourself</h2>
+  <form id="guest-form" novalidate>
+    <div class="row">
+      <label class="f"><span>Name</span><input type="text" id="g-name" maxlength="40" autocomplete="off" placeholder="Name or family"></label>
+      <label class="f"><span>Coming</span><input type="number" id="g-count" min="1" max="30" value="1" inputmode="numeric"></label>
+    </div>
+    <fieldset>
+      <legend>Bringing</legend>
+      <div class="picks">
+        <label class="pick"><input type="checkbox" id="c-main"> Main</label>
+        <label class="pick"><input type="checkbox" id="c-side"> Side</label>
+        <label class="pick"><input type="checkbox" id="c-dessert"> Dessert</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Extra credit, if any</legend>
+      <div class="picks">
+        <label class="pick"><input type="checkbox" id="e-rolls"> Rolls</label>
+        <label class="pick"><input type="checkbox" id="e-drinks"> Drinks</label>
+        <label class="pick"><input type="checkbox" id="e-ice"> Ice</label>
+        <label class="pick"><input type="checkbox" id="e-plates"> Plates and cups</label>
+      </div>
+    </fieldset>
+    <p class="secret muted">There's no box for the dish on purpose. It stays a secret.</p>
+    <div class="btns">
+      <button class="go" type="submit" id="g-save">Add to the list</button>
+      <button class="link" type="button" id="g-cancel" hidden>Cancel</button>
+    </div>
+    <p id="status" role="status" class="muted"></p>
+  </form>
+  <details>
+    <summary>Set the date and place</summary>
+    <form id="details-form" novalidate>
+      <label class="f"><span>When</span><input type="text" id="d-when" maxlength="60" placeholder="Saturday, Dec 19 at 5 pm"></label>
+      <label class="f"><span>Where</span><input type="text" id="d-where" maxlength="80" placeholder="Whose house"></label>
+      <div class="btns"><button class="go" type="submit" id="d-save">Save date and place</button></div>
+    </form>
+  </details>
+</section>
+
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var API='https://gcorvodfcxhumesttwvj.supabase.co/rest/v1/';
+  var KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
+
+  var CATS=[{k:'main',one:'Main',many:'mains'},{k:'side',one:'Side',many:'sides'},{k:'dessert',one:'Dessert',many:'desserts'}];
+  var EXTRAS=[{k:'rolls',label:'Rolls'},{k:'drinks',label:'Drinks'},{k:'ice',label:'Ice'},{k:'plates',label:'Plates and cups'}];
+
+  var state={details:{when:'',where:''},guests:[]};
+  var loaded=false, busy=false, editingId=null, confirmId=null, confirmTimer=null;
+
+  function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+  function list(words){if(words.length<2)return words.join('');return words.slice(0,-1).join(', ')+' and '+words[words.length-1]}
+
+  function call(method,path,body){
+    var h={apikey:KEY};
+    if(body){h['Content-Type']='application/json';h.Prefer='return=minimal'}
+    return fetch(API+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store'}).then(function(r){
+      return r.text().then(function(t){
+        var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+        if(!r.ok){throw new Error(j&&j.message?j.message:'Request failed')}
+        return j;
+      });
+    });
+  }
+
+  function load(){
+    return Promise.all([
+      call('GET','secret_dinner_guests?select=id,name,party_size,cats,extras&order=created_at.asc'),
+      call('GET','secret_dinner_details?select=when_text,where_text&id=eq.1')
+    ]).then(function(res){
+      var first=!loaded;
+      state.guests=(res[0]||[]).map(function(r){return {id:r.id,name:r.name,count:r.party_size,cats:r.cats||[],extras:r.extras||[]}});
+      var d=(res[1]||[])[0]||{};
+      state.details={when:d.when_text||'',where:d.where_text||''};
+      loaded=true;
+      if(first){$('d-when').value=state.details.when;$('d-where').value=state.details.where}
+      render();
+    }).catch(function(){
+      if(!loaded){$('empty').hidden=false;$('empty').textContent="Couldn't load the list. Check your connection and refresh the page."}
+    });
+  }
+
+  function render(){
+    var d=state.details, g=state.guests;
+    $('when-text').textContent=d.when||'Date to be announced';
+    $('where-text').textContent=d.where||'Place to be announced';
+
+    var counts={}, max=0, heads=0;
+    CATS.forEach(function(c){counts[c.k]=0});
+    g.forEach(function(p){heads+=Number(p.count)||0;(p.cats||[]).forEach(function(k){if(k in counts)counts[k]++})});
+    CATS.forEach(function(c){if(counts[c.k]>max)max=counts[c.k]});
+    CATS.forEach(function(c){
+      $('n-'+c.k).textContent=counts[c.k];
+      $('b-'+c.k).style.width=max?Math.round(counts[c.k]/max*100)+'%':'0';
+    });
+    $('heads').textContent=g.length?heads+(heads===1?' person coming':' people coming'):'No one on the list yet';
+
+    var min=Math.min.apply(null,CATS.map(function(c){return counts[c.k]}));
+    var low=CATS.filter(function(c){return counts[c.k]===min}).map(function(c){return c.many});
+    var hint;
+    if(!max)hint='Mains, sides and desserts are all wide open.';
+    else if(low.length===CATS.length)hint='Nicely balanced. Bring whatever you like.';
+    else hint='Most needed right now: '+list(low)+'.';
+    $('hint').textContent=hint;
+
+    EXTRAS.forEach(function(x){
+      var names=g.filter(function(p){return (p.extras||[]).indexOf(x.k)>-1}).map(function(p){return p.name});
+      $('x-'+x.k).textContent=names.length?list(names):'Still needed';
+      $('xl-'+x.k).className=names.length?'taken':'';
+    });
+
+    var ul=$('guests');ul.textContent='';
+    $('empty').textContent='Nobody yet. Be the first on the list.';
+    $('empty').hidden=g.length>0;
+    g.forEach(function(p){
+      var li=el('li');
+      li.appendChild(el('span','who',p.name));
+      li.appendChild(el('span','n',(Number(p.count)||1)+' coming'));
+      var acts=el('span','acts');
+      var e=el('button','link','Edit');e.type='button';e.addEventListener('click',function(){startEdit(p.id)});
+      var r=el('button','link',confirmId===p.id?'Tap again to remove':'Remove');r.type='button';r.addEventListener('click',function(){removeGuest(p.id)});
+      acts.appendChild(e);acts.appendChild(r);li.appendChild(acts);
+      var tags=el('span','tags');
+      CATS.forEach(function(c){if((p.cats||[]).indexOf(c.k)>-1)tags.appendChild(el('span','tag t-'+c.k,c.one))});
+      EXTRAS.forEach(function(x){if((p.extras||[]).indexOf(x.k)>-1)tags.appendChild(el('span','tag t-extra','+ '+x.label))});
+      li.appendChild(tags);
+      ul.appendChild(li);
+    });
+  }
+
+  function setStatus(t){$('status').textContent=t||''}
+  function setBusy(on){busy=on;$('g-save').disabled=on;$('d-save').disabled=on}
+
+  function resetForm(){
+    editingId=null;
+    $('g-name').value='';$('g-count').value='1';
+    CATS.forEach(function(c){$('c-'+c.k).checked=false});
+    EXTRAS.forEach(function(x){$('e-'+x.k).checked=false});
+    $('edit-h').textContent='Add yourself';$('g-save').textContent='Add to the list';$('g-cancel').hidden=true;
+  }
+
+  function startEdit(id){
+    var p=state.guests.filter(function(q){return q.id===id})[0];if(!p)return;
+    editingId=id;
+    $('g-name').value=p.name;$('g-count').value=String(Number(p.count)||1);
+    CATS.forEach(function(c){$('c-'+c.k).checked=(p.cats||[]).indexOf(c.k)>-1});
+    EXTRAS.forEach(function(x){$('e-'+x.k).checked=(p.extras||[]).indexOf(x.k)>-1});
+    $('edit-h').textContent='Edit '+p.name;$('g-save').textContent='Save changes';$('g-cancel').hidden=false;
+    setStatus('');
+    $('editor').scrollIntoView({block:'start'});
+    $('g-name').focus();
+  }
+
+  function run(promise,okText,done){
+    if(busy)return;
+    setBusy(true);setStatus('Saving...');
+    promise().then(function(){return load()}).then(function(){
+      setStatus(okText);if(done)done();
+    }).catch(function(e){
+      setStatus(e&&e.message==='The list is full.'?'The list is full. Remove an entry first.':'That did not save. Check your connection and try again.');
+    }).then(function(){setBusy(false)});
+  }
+
+  function removeGuest(id){
+    if(confirmId!==id){
+      confirmId=id;clearTimeout(confirmTimer);
+      confirmTimer=setTimeout(function(){confirmId=null;render()},4000);
+      render();return;
+    }
+    confirmId=null;clearTimeout(confirmTimer);
+    if(editingId===id)resetForm();
+    run(function(){return call('DELETE','secret_dinner_guests?id=eq.'+encodeURIComponent(id))},'Removed.');
+  }
+
+  $('guest-form').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var name=$('g-name').value.trim().slice(0,40);
+    var count=Math.max(1,Math.min(30,parseInt($('g-count').value,10)||1));
+    var cats=CATS.filter(function(c){return $('c-'+c.k).checked}).map(function(c){return c.k});
+    var extras=EXTRAS.filter(function(x){return $('e-'+x.k).checked}).map(function(x){return x.k});
+    if(!name){setStatus('Add your name first.');$('g-name').focus();return}
+    if(!cats.length){setStatus('Pick main, side or dessert.');return}
+    var row={name:name,party_size:count,cats:cats,extras:extras}, id=editingId;
+    run(function(){
+      return id?call('PATCH','secret_dinner_guests?id=eq.'+encodeURIComponent(id),row):call('POST','secret_dinner_guests',row);
+    },id?'Saved.':"You're on the list.",resetForm);
+  });
+
+  $('g-cancel').addEventListener('click',function(){resetForm();setStatus('')});
+
+  $('details-form').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var row={when_text:$('d-when').value.trim().slice(0,60),where_text:$('d-where').value.trim().slice(0,80)};
+    run(function(){return call('PATCH','secret_dinner_details?id=eq.1',row)},'Saved.');
+  });
+
+  resetForm();
+  $('empty').textContent='Loading the list...';
+  load();
+  setInterval(function(){if(!document.hidden&&!busy)load()},20000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&!busy)load()});
+})();
+</script>
+</body>\n</html>';
+  }
+
+  function render(){
+    var d=state.details, g=state.guests;
+    $('when-text').textContent=d.when||'Date to be announced';
+    $('where-text').textContent=d.where||'Place to be announced';
+
+    var counts={}, max=0, heads=0;
+    CATS.forEach(function(c){counts[c.k]=0});
+    g.forEach(function(p){heads+=Number(p.count)||0;(p.cats||[]).forEach(function(k){if(k in counts)counts[k]++})});
+    CATS.forEach(function(c){if(counts[c.k]>max)max=counts[c.k]});
+    CATS.forEach(function(c){
+      $('n-'+c.k).textContent=counts[c.k];
+      $('b-'+c.k).style.width=max?Math.round(counts[c.k]/max*100)+'%':'0';
+    });
+    $('heads').textContent=g.length?heads+(heads===1?' person coming':' people coming'):'No one on the list yet';
+
+    var min=Math.min.apply(null,CATS.map(function(c){return counts[c.k]}));
+    var low=CATS.filter(function(c){return counts[c.k]===min}).map(function(c){return c.many});
+    var hint;
+    if(!max)hint='Mains, sides and desserts are all wide open.';
+    else if(low.length===CATS.length)hint='Nicely balanced. Bring whatever you like.';
+    else hint='Most needed right now: '+list(low)+'.';
+    $('hint').textContent=hint;
+
+    EXTRAS.forEach(function(x){
+      var names=g.filter(function(p){return (p.extras||[]).indexOf(x.k)>-1}).map(function(p){return p.name});
+      $('x-'+x.k).textContent=names.length?list(names):'Still needed';
+      $('xl-'+x.k).className=names.length?'taken':'';
+    });
+
+    var ul=$('guests');ul.textContent='';
+    $('empty').hidden=g.length>0;
+    g.forEach(function(p){
+      var li=el('li');
+      li.appendChild(el('span','who',p.name));
+      li.appendChild(el('span','n',(Number(p.count)||1)+' coming'));
+      var acts=el('span','acts');
+      var e=el('button','link','Edit');e.type='button';e.addEventListener('click',function(){startEdit(p.id)});
+      var r=el('button','link','Remove');r.type='button';r.addEventListener('click',function(){removeGuest(p.id)});
+      acts.appendChild(e);acts.appendChild(r);li.appendChild(acts);
+      var tags=el('span','tags');
+      CATS.forEach(function(c){if((p.cats||[]).indexOf(c.k)>-1)tags.appendChild(el('span','tag t-'+c.k,c.one))});
+      EXTRAS.forEach(function(x){if((p.extras||[]).indexOf(x.k)>-1)tags.appendChild(el('span','tag t-extra','+ '+x.label))});
+      li.appendChild(tags);
+      ul.appendChild(li);
+    });
+  }
+
+  function setStatus(t){$('status').textContent=t||''}
+  function setEdit(on){$('root').classList.toggle('can-edit',!!on)}
+  function setBusy(on){busy=on;$('g-save').disabled=on;$('d-save').disabled=on}
+
+  function resetForm(){
+    editingId=null;
+    $('g-name').value='';$('g-count').value='1';
+    CATS.forEach(function(c){$('c-'+c.k).checked=false});
+    EXTRAS.forEach(function(x){$('e-'+x.k).checked=false});
+    $('edit-h').textContent='Add someone';$('g-save').textContent='Add to the list';$('g-cancel').hidden=true;
+  }
+
+  function startEdit(id){
+    var p=state.guests.filter(function(q){return q.id===id})[0];if(!p)return;
+    editingId=id;
+    $('g-name').value=p.name;$('g-count').value=String(Number(p.count)||1);
+    CATS.forEach(function(c){$('c-'+c.k).checked=(p.cats||[]).indexOf(c.k)>-1});
+    EXTRAS.forEach(function(x){$('e-'+x.k).checked=(p.extras||[]).indexOf(x.k)>-1});
+    $('edit-h').textContent='Edit '+p.name;$('g-save').textContent='Save changes';$('g-cancel').hidden=false;
+    setStatus('');
+    $('editor').scrollIntoView({block:'start'});
+    $('g-name').focus();
+  }
+
+  function copyState(){return JSON.parse(JSON.stringify(state))}
+
+  async function save(next,done){
+    if(!artifact||busy)return;
+    var prev=state;
+    setBusy(true);setStatus('Saving...');
+    state=next;render();
+    try{
+      await artifact.publish(buildDoc(next));
+      setStatus('Saved.');
+      if(done)done();
+    }catch(e){
+      state=prev;render();
+      var code=e&&e.code;
+      if(code==='conflict')setStatus('Someone else saved at the same moment, so this one did not go through. Try again.');
+      else if(['not_granted','not_writer','not_declared','consent_required','capability_disabled','capability_removed'].indexOf(code)>-1){setEdit(false);}
+      else if(code==='rate_limited')setStatus('Too many saves in a row. Wait a moment and try again.');
+      else setStatus('That did not save. Check your connection and try again.');
+    }
+    setBusy(false);
+  }
+
+  function removeGuest(id){
+    var next=copyState();
+    next.guests=next.guests.filter(function(p){return p.id!==id});
+    if(editingId===id)resetForm();
+    save(next);
+  }
+
+  $('guest-form').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var name=$('g-name').value.trim().slice(0,40);
+    var count=Math.max(1,Math.min(30,parseInt($('g-count').value,10)||1));
+    var cats=CATS.filter(function(c){return $('c-'+c.k).checked}).map(function(c){return c.k});
+    var extras=EXTRAS.filter(function(x){return $('e-'+x.k).checked}).map(function(x){return x.k});
+    if(!name){setStatus('Add a name first.');$('g-name').focus();return}
+    if(!cats.length){setStatus('Pick main, side or dessert.');return}
+    var next=copyState(), entry={id:editingId||(Date.now().toString(36)+Math.random().toString(36).slice(2,7)),name:name,count:count,cats:cats,extras:extras};
+    var i=-1;next.guests.forEach(function(p,n){if(p.id===entry.id)i=n});
+    if(i>-1)next.guests[i]=entry;else next.guests.push(entry);
+    save(next,resetForm);
+  });
+
+  $('g-cancel').addEventListener('click',function(){resetForm();setStatus('')});
+
+  $('details-form').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var next=copyState();
+    next.details={when:$('d-when').value.trim().slice(0,60),where:$('d-where').value.trim().slice(0,80)};
+    save(next);
+  });
+
+  $('d-when').value=state.details.when||'';
+  $('d-where').value=state.details.where||'';
+  render();
+
+  if(window.claude&&typeof window.claude.use==='function'){
+    window.claude.use('artifact').then(function(a){if(a){artifact=a;setEdit(true)}}).catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>
