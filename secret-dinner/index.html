@@ -168,18 +168,9 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     <p class="secret muted">There's no box for the dish on purpose. It stays a secret.</p>
     <div class="btns">
       <button class="go" type="submit" id="g-save">Add to the list</button>
-      <button class="link" type="button" id="g-cancel" hidden>Cancel</button>
     </div>
     <p id="status" role="status" class="muted"></p>
   </form>
-  <details>
-    <summary>Set the date and place</summary>
-    <form id="details-form" novalidate>
-      <label class="f"><span>When</span><input type="text" id="d-when" maxlength="60" placeholder="Saturday, Dec 19 at 5 pm"></label>
-      <label class="f"><span>Where</span><input type="text" id="d-where" maxlength="80" placeholder="Whose house"></label>
-      <div class="btns"><button class="go" type="submit" id="d-save">Save date and place</button></div>
-    </form>
-  </details>
 </section>
 
 </div>
@@ -193,7 +184,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
   var EXTRAS=[{k:'rolls',label:'Rolls'},{k:'drinks',label:'Drinks'},{k:'ice',label:'Ice'},{k:'plates',label:'Plates and cups'}];
 
   var state={details:{when:'',where:''},guests:[]};
-  var loaded=false, busy=false, editingId=null, confirmId=null, confirmTimer=null;
+  var loaded=false, busy=false;
 
   function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
   function list(words){if(words.length<2)return words.join('');return words.slice(0,-1).join(', ')+' and '+words[words.length-1]}
@@ -215,12 +206,10 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
       call('GET','secret_dinner_guests?select=id,name,party_size,cats,extras&order=created_at.asc'),
       call('GET','secret_dinner_details?select=when_text,where_text&id=eq.1')
     ]).then(function(res){
-      var first=!loaded;
       state.guests=(res[0]||[]).map(function(r){return {id:r.id,name:r.name,count:r.party_size,cats:r.cats||[],extras:r.extras||[]}});
       var d=(res[1]||[])[0]||{};
       state.details={when:d.when_text||'',where:d.where_text||''};
       loaded=true;
-      if(first){$('d-when').value=state.details.when;$('d-where').value=state.details.where}
       render();
     }).catch(function(){
       if(!loaded){$('empty').hidden=false;$('empty').textContent="Couldn't load the list. Check your connection and refresh the page."}
@@ -263,10 +252,6 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
       var li=el('li');
       li.appendChild(el('span','who',p.name));
       li.appendChild(el('span','n',(Number(p.count)||1)+' coming'));
-      var acts=el('span','acts');
-      var e=el('button','link','Edit');e.type='button';e.addEventListener('click',function(){startEdit(p.id)});
-      var r=el('button','link',confirmId===p.id?'Tap again to remove':'Remove');r.type='button';r.addEventListener('click',function(){removeGuest(p.id)});
-      acts.appendChild(e);acts.appendChild(r);li.appendChild(acts);
       var tags=el('span','tags');
       CATS.forEach(function(c){if((p.cats||[]).indexOf(c.k)>-1)tags.appendChild(el('span','tag t-'+c.k,c.one))});
       EXTRAS.forEach(function(x){if((p.extras||[]).indexOf(x.k)>-1)tags.appendChild(el('span','tag t-extra','+ '+x.label))});
@@ -276,26 +261,13 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
   }
 
   function setStatus(t){$('status').textContent=t||''}
-  function setBusy(on){busy=on;$('g-save').disabled=on;$('d-save').disabled=on}
+  function setBusy(on){busy=on;$('g-save').disabled=on}
 
   function resetForm(){
-    editingId=null;
     $('g-name').value='';$('g-count').value='1';
     CATS.forEach(function(c){$('c-'+c.k).checked=false});
     EXTRAS.forEach(function(x){$('e-'+x.k).checked=false});
-    $('edit-h').textContent='Add yourself';$('g-save').textContent='Add to the list';$('g-cancel').hidden=true;
-  }
-
-  function startEdit(id){
-    var p=state.guests.filter(function(q){return q.id===id})[0];if(!p)return;
-    editingId=id;
-    $('g-name').value=p.name;$('g-count').value=String(Number(p.count)||1);
-    CATS.forEach(function(c){$('c-'+c.k).checked=(p.cats||[]).indexOf(c.k)>-1});
-    EXTRAS.forEach(function(x){$('e-'+x.k).checked=(p.extras||[]).indexOf(x.k)>-1});
-    $('edit-h').textContent='Edit '+p.name;$('g-save').textContent='Save changes';$('g-cancel').hidden=false;
-    setStatus('');
-    $('editor').scrollIntoView({block:'start'});
-    $('g-name').focus();
+    
   }
 
   function run(promise,okText,done){
@@ -304,19 +276,8 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     promise().then(function(){return load()}).then(function(){
       setStatus(okText);if(done)done();
     }).catch(function(e){
-      setStatus(e&&e.message==='The list is full.'?'The list is full. Remove an entry first.':'That did not save. Check your connection and try again.');
+      setStatus(e&&e.message==='The list is full.'?'The list is full.':'That did not save. Check your connection and try again.');
     }).then(function(){setBusy(false)});
-  }
-
-  function removeGuest(id){
-    if(confirmId!==id){
-      confirmId=id;clearTimeout(confirmTimer);
-      confirmTimer=setTimeout(function(){confirmId=null;render()},4000);
-      render();return;
-    }
-    confirmId=null;clearTimeout(confirmTimer);
-    if(editingId===id)resetForm();
-    run(function(){return call('DELETE','secret_dinner_guests?id=eq.'+encodeURIComponent(id))},'Removed.');
   }
 
   $('guest-form').addEventListener('submit',function(ev){
@@ -327,18 +288,8 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     var extras=EXTRAS.filter(function(x){return $('e-'+x.k).checked}).map(function(x){return x.k});
     if(!name){setStatus('Add your name first.');$('g-name').focus();return}
     if(!cats.length){setStatus('Pick main, side or dessert.');return}
-    var row={name:name,party_size:count,cats:cats,extras:extras}, id=editingId;
-    run(function(){
-      return id?call('PATCH','secret_dinner_guests?id=eq.'+encodeURIComponent(id),row):call('POST','secret_dinner_guests',row);
-    },id?'Saved.':"You're on the list.",resetForm);
-  });
-
-  $('g-cancel').addEventListener('click',function(){resetForm();setStatus('')});
-
-  $('details-form').addEventListener('submit',function(ev){
-    ev.preventDefault();
-    var row={when_text:$('d-when').value.trim().slice(0,60),where_text:$('d-where').value.trim().slice(0,80)};
-    run(function(){return call('PATCH','secret_dinner_details?id=eq.1',row)},'Saved.');
+    var row={name:name,party_size:count,cats:cats,extras:extras};
+    run(function(){return call('POST','secret_dinner_guests',row)},"You're on the list.",resetForm);
   });
 
   resetForm();
