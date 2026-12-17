@@ -113,6 +113,9 @@ h2{font-size:1.05rem;font-weight:600}
 #guests li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;border-top:1px solid var(--line)}
 #guests .who{font-weight:600;overflow-wrap:anywhere}
 #guests .n{color:var(--muted);font-size:.9rem}
+#guests .cu{flex-basis:100%;font-size:.92rem}
+#guests .cu b{font-weight:600}
+#guests .cu.none{color:var(--muted)}
 #guests .tags{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
 .tag{font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:4px;border:1px solid currentColor}
 .t-main{color:var(--berry)}.t-side{color:var(--pine)}.t-dessert{color:var(--gold)}.t-extra{color:var(--muted);font-weight:500}
@@ -288,9 +291,13 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
         acts.appendChild(eb);
       }
       li.appendChild(acts);
+      var cu=el('span','cu');
+      cu.appendChild(el('b',null,'Cuisine: '));
+      cu.appendChild(document.createTextNode(p.cuisine||'not added yet'));
+      if(!p.cuisine)cu.className='cu none';
+      li.appendChild(cu);
       var tags=el('span','tags');
       CATS.forEach(function(c){if((p.cats||[]).indexOf(c.k)>-1)tags.appendChild(el('span','tag t-'+c.k,c.one))});
-      if(p.cuisine)tags.appendChild(el('span','tag t-extra',p.cuisine));
       EXTRAS.forEach(function(x){if((p.extras||[]).indexOf(x.k)>-1)tags.appendChild(el('span','tag t-extra','+ '+x.label))});
       li.appendChild(tags);
       ul.appendChild(li);
