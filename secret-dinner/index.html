@@ -140,6 +140,7 @@ label.f>span,legend{font-size:.88rem;font-weight:600;padding:0}
 input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%}
 .picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .pick{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer;background:var(--bg)}
+.cu-input{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:3px 8px;width:9.5em}
 .pick:has(input:disabled){opacity:.5;cursor:default}
 .pick:has(input:checked){border-color:var(--pine);box-shadow:inset 0 0 0 1px var(--pine)}
 .pick input{accent-color:var(--pine);width:17px;height:17px;margin:0}
@@ -197,7 +198,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
   var EXTRAS=[{k:'rolls',label:'Rolls'},{k:'drinks',label:'Drinks'},{k:'ice',label:'Ice'},{k:'plates',label:'Plates and cups'}];
 
   var state={details:{when:'',where:''},guests:[]};
-  var loaded=false, busy=false;
+  var loaded=false, busy=false, cuEditId=null;
 
   function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
   function list(words){if(words.length<2)return words.join('');return words.slice(0,-1).join(', ')+' and '+words[words.length-1]}
@@ -264,12 +265,29 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     if(full&&$('c-main').checked)$('c-main').checked=false;
     $('cat-note').textContent=full?'Mains are full right now. Please pick a side or dessert.':'Mains are limited so we end up with sides and desserts too.';
 
+    var focusEl=null;
     var ul=$('guests');ul.textContent='';
     $('empty').textContent='Nobody yet. Be the first on the list.';
     $('empty').hidden=g.length>0;
     g.forEach(function(p){
       var li=el('li');
       li.appendChild(el('span','who',p.name));
+      var acts=el('span','acts');
+      if(cuEditId===p.id){
+        var inp=el('input','cu-input');inp.type='text';inp.maxLength=30;inp.value=p.cuisine||'';inp.placeholder='Cuisine';inp.setAttribute('aria-label','Cuisine for '+p.name);
+        var sv=el('button','link','Save');sv.type='button';
+        var cn=el('button','link','Cancel');cn.type='button';
+        sv.addEventListener('click',function(){saveCuisine(p.id,inp.value)});
+        cn.addEventListener('click',function(){cuEditId=null;render()});
+        inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveCuisine(p.id,inp.value)}});
+        acts.appendChild(inp);acts.appendChild(sv);acts.appendChild(cn);
+        focusEl=inp;
+      }else{
+        var eb=el('button','link',p.cuisine?'Edit cuisine':'Add cuisine');eb.type='button';
+        eb.addEventListener('click',function(){cuEditId=p.id;render()});
+        acts.appendChild(eb);
+      }
+      li.appendChild(acts);
       var tags=el('span','tags');
       CATS.forEach(function(c){if((p.cats||[]).indexOf(c.k)>-1)tags.appendChild(el('span','tag t-'+c.k,c.one))});
       if(p.cuisine)tags.appendChild(el('span','tag t-extra',p.cuisine));
@@ -277,11 +295,18 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
       li.appendChild(tags);
       ul.appendChild(li);
     });
+    if(focusEl)focusEl.focus();
   }
 
   function mainFull(){
     var m=0;state.guests.forEach(function(p){if((p.cats||[]).indexOf('main')>-1)m++});
     return m>=Math.max(2,Math.ceil((state.guests.length+1)/3));
+  }
+
+  function saveCuisine(id,val){
+    var c=String(val).trim().slice(0,30);
+    if(!c){setStatus('Add a cuisine type first.');return}
+    run(function(){return call('PATCH','secret_dinner_guests?id=eq.'+encodeURIComponent(id),{cuisine:c})},'Saved.',function(){cuEditId=null;render()});
   }
 
   function setStatus(t){$('status').textContent=t||''}
@@ -334,8 +359,8 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
   checkClosed();
   $('empty').textContent='Loading the list...';
   load();
-  setInterval(function(){checkClosed();if(!document.hidden&&!busy)load()},20000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden&&!busy)load()});
+  setInterval(function(){checkClosed();if(!document.hidden&&!busy&&!cuEditId)load()},20000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&!busy&&!cuEditId)load()});
 })();
 </script>
 </body>
