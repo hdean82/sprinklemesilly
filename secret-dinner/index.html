@@ -143,7 +143,7 @@ label.f>span,legend{font-size:.88rem;font-weight:600;padding:0}
 input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%}
 .picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .pick{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer;background:var(--bg)}
-.cu-input{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:3px 8px;width:9.5em}
+.cu-input{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:3px 8px;width:12em;max-width:100%}
 .pick:has(input:disabled){opacity:.5;cursor:default}
 .pick:has(input:checked){border-color:var(--pine);box-shadow:inset 0 0 0 1px var(--pine)}
 .pick input{accent-color:var(--pine);width:17px;height:17px;margin:0}
@@ -172,7 +172,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
       </div>
       <p id="cat-note" class="secret muted" style="margin:6px 0 0"></p>
     </fieldset>
-    <label class="f"><span>Cuisine type</span><input type="text" id="g-cuisine" maxlength="30" autocomplete="off" placeholder="Mexican, Southern, Thai, Italian..."></label>
+    <label class="f"><span>Cuisine type</span><input type="text" id="g-cuisine" maxlength="60" autocomplete="off" placeholder="Mexican, or Main: Italian, Side: Thai"></label>
     <fieldset>
       <legend>Extra credit, if any</legend>
       <div class="picks">
@@ -277,7 +277,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
       li.appendChild(el('span','who',p.name));
       var acts=el('span','acts');
       if(cuEditId===p.id){
-        var inp=el('input','cu-input');inp.type='text';inp.maxLength=30;inp.value=p.cuisine||'';inp.placeholder='Cuisine';inp.setAttribute('aria-label','Cuisine for '+p.name);
+        var inp=el('input','cu-input');inp.type='text';inp.maxLength=60;inp.value=p.cuisine||'';inp.placeholder='Cuisine';inp.setAttribute('aria-label','Cuisine for '+p.name);
         var sv=el('button','link','Save');sv.type='button';
         var cn=el('button','link','Cancel');cn.type='button';
         sv.addEventListener('click',function(){saveCuisine(p.id,inp.value)});
@@ -311,7 +311,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
   }
 
   function saveCuisine(id,val){
-    var c=String(val).trim().slice(0,30);
+    var c=String(val).trim().slice(0,60);
     if(!c){setStatus('Add a cuisine type first.');return}
     run(function(){return call('PATCH','secret_dinner_guests?id=eq.'+encodeURIComponent(id),{cuisine:c})},'Saved.',function(){cuEditId=null;render()});
   }
@@ -344,7 +344,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     var cats=CATS.filter(function(c){return $('c-'+c.k).checked}).map(function(c){return c.k});
     var extras=EXTRAS.filter(function(x){return $('e-'+x.k).checked}).map(function(x){return x.k});
     if(!name){setStatus('Add your name first.');$('g-name').focus();return}
-    var cuisine=$('g-cuisine').value.trim().slice(0,30);
+    var cuisine=$('g-cuisine').value.trim().slice(0,60);
     cats=cats.slice(0,1);
     if(!cats.length){setStatus('Pick main, side or dessert.');return}
     if(cats[0]==='main'&&mainFull()){setStatus('Mains are full right now. Please pick a side or dessert.');return}
