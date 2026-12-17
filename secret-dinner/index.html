@@ -56,7 +56,7 @@ h2{font-size:1.05rem;font-weight:600}
     <li>Don't tell anyone what it is.</li>
     <li>Only say if it's a main, side or dessert, and what cuisine it is.</li>
   </ol>
-  <p class="muted">Extra credit if you also bring rolls, drinks, ice or plates.</p>
+  <p class="muted">Extra credit if you also bring rolls, drinks or plates.</p>
 </section>
 
 <style>
@@ -103,7 +103,6 @@ h2{font-size:1.05rem;font-weight:600}
   <ul>
     <li id="xl-rolls"><b>Rolls</b><span id="x-rolls">Still needed</span></li>
     <li id="xl-drinks"><b>Drinks</b><span id="x-drinks">Still needed</span></li>
-    <li id="xl-ice"><b>Ice</b><span id="x-ice">Still needed</span></li>
     <li id="xl-plates"><b>Plates and cups</b><span id="x-plates">Still needed</span></li>
   </ul>
 </section>
@@ -181,7 +180,6 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
       <div class="picks">
         <label class="pick"><input type="checkbox" id="e-rolls"> Rolls</label>
         <label class="pick"><input type="checkbox" id="e-drinks"> Drinks</label>
-        <label class="pick"><input type="checkbox" id="e-ice"> Ice</label>
         <label class="pick"><input type="checkbox" id="e-plates"> Plates and cups</label>
       </div>
     </fieldset>
@@ -237,7 +235,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
       lab.appendChild(sel);box.appendChild(lab);
     });
   }
-  var EXTRAS=[{k:'rolls',label:'Rolls'},{k:'drinks',label:'Drinks'},{k:'ice',label:'Ice'},{k:'plates',label:'Plates and cups'}];
+  var EXTRAS=[{k:'rolls',label:'Rolls'},{k:'drinks',label:'Drinks'},{k:'plates',label:'Plates and cups'}];
 
   var state={details:{when:'',where:''},guests:[]};
   var loaded=false, busy=false, cuEditId=null;
