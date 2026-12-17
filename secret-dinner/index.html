@@ -119,7 +119,7 @@ h2{font-size:1.05rem;font-weight:600}
 #guests .tags{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
 .tag{font-size:.8rem;font-weight:600;padding:2px 8px;border-radius:4px;border:1px solid currentColor}
 .t-main{color:var(--berry)}.t-side{color:var(--pine)}.t-dessert{color:var(--gold)}.t-extra{color:var(--muted);font-weight:500}
-#guests .acts{margin-left:auto;display:none;gap:6px}
+#guests .acts{margin-left:auto;display:none;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .can-edit #guests .acts{display:flex}
 .link{background:none;border:1px solid var(--line);border-radius:5px;color:var(--ink);font:inherit;font-size:.85rem;padding:3px 9px;cursor:pointer}
 .link:hover{border-color:var(--ink)}
@@ -140,6 +140,7 @@ form{display:flex;flex-direction:column;gap:14px;margin-top:12px}
 label.f,fieldset{display:flex;flex-direction:column;gap:6px;border:0;margin:0;padding:0;min-width:0}
 label.f>span,legend{font-size:.88rem;font-weight:600;padding:0}
 .row{display:grid;grid-template-columns:1fr 96px;gap:12px}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%}
 input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%}
 .picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .pick{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer;background:var(--bg)}
@@ -172,7 +173,8 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
       </div>
       <p id="cat-note" class="secret muted" style="margin:6px 0 0"></p>
     </fieldset>
-    <label class="f"><span>Cuisine type</span><input type="text" id="g-cuisine" maxlength="60" autocomplete="off" placeholder="Mexican, or Main: Italian, Side: Thai"></label>
+    <label class="f"><span>Cuisine type</span><select id="g-cuisine"></select></label>
+    <label class="f"><span>Second cuisine, only if your dishes are different</span><select id="g-cuisine2"></select></label>
     <fieldset>
       <legend>Extra credit, if any</legend>
       <div class="picks">
@@ -198,6 +200,15 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
   var KEY='sb_publishable_6ruYyVr__8c65Az5WCsiaA_jD9AcOgb';
 
   var CATS=[{k:'main',one:'Main',many:'mains'},{k:'side',one:'Side',many:'sides'},{k:'dessert',one:'Dessert',many:'desserts'}];
+  var CUISINES=['American','BBQ','Southern / Soul Food','Cajun / Creole','Tex-Mex','Mexican','Italian','French','Spanish','Greek','Mediterranean','Middle Eastern','Lebanese','Turkish','Indian','Pakistani','Thai','Vietnamese','Chinese','Japanese','Korean','Filipino','Indonesian','Caribbean','Jamaican','Cuban','Puerto Rican','Brazilian','Peruvian','Argentinian','German','Polish','Eastern European','British / Irish','Scandinavian','Ethiopian','West African','Moroccan','Hawaiian','Seafood','Vegetarian / Vegan','Fusion','Other'];
+  function fillSelect(sel,first,selected){
+    sel.textContent='';
+    var o=document.createElement('option');o.value='';o.textContent=first;sel.appendChild(o);
+    var opts=CUISINES.slice();
+    if(selected&&opts.indexOf(selected)<0)opts.push(selected);
+    opts.forEach(function(c){var x=document.createElement('option');x.value=c;x.textContent=c;sel.appendChild(x)});
+    sel.value=selected||'';
+  }
   var EXTRAS=[{k:'rolls',label:'Rolls'},{k:'drinks',label:'Drinks'},{k:'ice',label:'Ice'},{k:'plates',label:'Plates and cups'}];
 
   var state={details:{when:'',where:''},guests:[]};
@@ -277,14 +288,15 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
       li.appendChild(el('span','who',p.name));
       var acts=el('span','acts');
       if(cuEditId===p.id){
-        var inp=el('input','cu-input');inp.type='text';inp.maxLength=60;inp.value=p.cuisine||'';inp.placeholder='Cuisine';inp.setAttribute('aria-label','Cuisine for '+p.name);
+        var parts=(p.cuisine||'').split(' / ');
+        var s1=el('select','cu-input');fillSelect(s1,'Choose a cuisine',parts[0]||'');s1.setAttribute('aria-label','Cuisine for '+p.name);
+        var s2=el('select','cu-input');fillSelect(s2,'Second cuisine (optional)',parts[1]||'');s2.setAttribute('aria-label','Second cuisine for '+p.name);
         var sv=el('button','link','Save');sv.type='button';
         var cn=el('button','link','Cancel');cn.type='button';
-        sv.addEventListener('click',function(){saveCuisine(p.id,inp.value)});
+        sv.addEventListener('click',function(){saveCuisine(p.id,s1.value,s2.value)});
         cn.addEventListener('click',function(){cuEditId=null;render()});
-        inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveCuisine(p.id,inp.value)}});
-        acts.appendChild(inp);acts.appendChild(sv);acts.appendChild(cn);
-        focusEl=inp;
+        acts.appendChild(s1);acts.appendChild(s2);acts.appendChild(sv);acts.appendChild(cn);
+        focusEl=s1;
       }else{
         var eb=el('button','link',p.cuisine?'Edit cuisine':'Add cuisine');eb.type='button';
         eb.addEventListener('click',function(){cuEditId=p.id;render()});
@@ -310,9 +322,11 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     return m>=Math.max(2,Math.ceil((state.guests.length+1)/3));
   }
 
-  function saveCuisine(id,val){
-    var c=String(val).trim().slice(0,60);
-    if(!c){setStatus('Add a cuisine type first.');return}
+  function saveCuisine(id,c1,c2){
+    var c=String(c1||'').trim();
+    if(!c){setStatus('Choose a cuisine type first.');return}
+    if(c2&&c2!==c)c=c+' / '+c2;
+    c=c.slice(0,60);
     run(function(){return call('PATCH','secret_dinner_guests?id=eq.'+encodeURIComponent(id),{cuisine:c})},'Saved.',function(){cuEditId=null;render()});
   }
 
@@ -320,7 +334,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
   function setBusy(on){busy=on;$('g-save').disabled=on}
 
   function resetForm(){
-    $('g-name').value='';$('g-cuisine').value='';
+    $('g-name').value='';$('g-cuisine').value='';$('g-cuisine2').value='';
     CATS.forEach(function(c){$('c-'+c.k).checked=false});
     EXTRAS.forEach(function(x){$('e-'+x.k).checked=false});
     
@@ -348,7 +362,9 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     cats=cats.slice(0,1);
     if(!cats.length){setStatus('Pick main, side or dessert.');return}
     if(cats[0]==='main'&&mainFull()){setStatus('Mains are full right now. Please pick a side or dessert.');return}
-    if(!cuisine){setStatus('Add a cuisine type, like Mexican or Southern.');$('g-cuisine').focus();return}
+    if(!cuisine){setStatus('Choose a cuisine type.');$('g-cuisine').focus();return}
+    var c2=$('g-cuisine2').value;
+    if(c2&&c2!==cuisine)cuisine=(cuisine+' / '+c2).slice(0,60);
     var row={name:name,party_size:count,cats:cats,extras:extras,cuisine:cuisine};
     run(function(){return call('POST','secret_dinner_guests',row)},"You're on the list.",resetForm);
   });
@@ -362,6 +378,8 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     return true;
   }
 
+  fillSelect($('g-cuisine'),'Choose a cuisine','');
+  fillSelect($('g-cuisine2'),'None','');
   resetForm();
   checkClosed();
   $('empty').textContent='Loading the list...';
