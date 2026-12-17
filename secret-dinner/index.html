@@ -145,6 +145,8 @@ input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var
 .picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .pick{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer;background:var(--bg)}
 .cu-input{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:3px 8px;width:12em;max-width:100%}
+#cu-fields{display:flex;flex-direction:column;gap:14px}
+.cu-l{display:flex;flex-direction:column;gap:2px;font-size:.78rem;color:var(--muted)}
 .pick:has(input:disabled){opacity:.5;cursor:default}
 .pick:has(input:checked){border-color:var(--pine);box-shadow:inset 0 0 0 1px var(--pine)}
 .pick input{accent-color:var(--pine);width:17px;height:17px;margin:0}
@@ -165,16 +167,15 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     <label class="f"><span>Your name</span><input type="text" id="g-name" maxlength="40" autocomplete="off" placeholder="Name or family"></label>
     <p class="secret muted" style="margin:-6px 0 0">Add yourself only. If you are signing up someone else, add them separately.</p>
     <fieldset>
-      <legend>Bringing (pick one)</legend>
+      <legend>Bringing (pick all that apply)</legend>
       <div class="picks">
-        <label class="pick"><input type="radio" name="cat" id="c-main"> Main</label>
-        <label class="pick"><input type="radio" name="cat" id="c-side"> Side</label>
-        <label class="pick"><input type="radio" name="cat" id="c-dessert"> Dessert</label>
+        <label class="pick"><input type="checkbox" id="c-main"> Main</label>
+        <label class="pick"><input type="checkbox" id="c-side"> Side</label>
+        <label class="pick"><input type="checkbox" id="c-dessert"> Dessert</label>
       </div>
       <p id="cat-note" class="secret muted" style="margin:6px 0 0"></p>
     </fieldset>
-    <label class="f"><span>Cuisine type</span><select id="g-cuisine"></select></label>
-    <label class="f"><span>Second cuisine, only if your dishes are different</span><select id="g-cuisine2"></select></label>
+    <div id="cu-fields"></div>
     <fieldset>
       <legend>Extra credit, if any</legend>
       <div class="picks">
@@ -208,6 +209,33 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     if(selected&&opts.indexOf(selected)<0)opts.push(selected);
     opts.forEach(function(c){var x=document.createElement('option');x.value=c;x.textContent=c;sel.appendChild(x)});
     sel.value=selected||'';
+  }
+  function catName(k){return CATS.filter(function(c){return c.k===k})[0].one}
+  function parseCuisine(str,cats){
+    var out={};
+    if(!str)return out;
+    var parts=str.split('; ');
+    var labeled=parts.every(function(x){return /^(Main|Side|Dessert): /.test(x)});
+    if(labeled){parts.forEach(function(x){var i=x.indexOf(': ');out[x.slice(0,i).toLowerCase()]=x.slice(i+2)})}
+    else if(cats.length){out[cats[0]]=str}
+    return out;
+  }
+  function joinCuisine(cats,vals){
+    if(cats.length===1)return vals[cats[0]];
+    return cats.map(function(k){return catName(k)+': '+vals[k]}).join('; ').slice(0,120);
+  }
+  function buildCuFields(){
+    var box=$('cu-fields'),prev={};
+    CATS.forEach(function(c){var x=$('g-cu-'+c.k);if(x)prev[c.k]=x.value});
+    box.textContent='';
+    var on=CATS.filter(function(c){return $('c-'+c.k).checked});
+    on.forEach(function(c){
+      var lab=el('label','f');
+      lab.appendChild(el('span',null,on.length>1?c.one+' cuisine':'Cuisine type'));
+      var sel=document.createElement('select');sel.id='g-cu-'+c.k;
+      fillSelect(sel,'Choose a cuisine',prev[c.k]||'');
+      lab.appendChild(sel);box.appendChild(lab);
+    });
   }
   var EXTRAS=[{k:'rolls',label:'Rolls'},{k:'drinks',label:'Drinks'},{k:'ice',label:'Ice'},{k:'plates',label:'Plates and cups'}];
 
@@ -276,7 +304,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
 
     var full=mainFull();
     $('c-main').disabled=full;
-    if(full&&$('c-main').checked)$('c-main').checked=false;
+    if(full&&$('c-main').checked){$('c-main').checked=false;buildCuFields()}
     $('cat-note').textContent=full?'Mains are full right now. Please pick a side or dessert.':'Mains are limited so we end up with sides and desserts too.';
 
     var focusEl=null;
@@ -288,15 +316,20 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
       li.appendChild(el('span','who',p.name));
       var acts=el('span','acts');
       if(cuEditId===p.id){
-        var parts=(p.cuisine||'').split(' / ');
-        var s1=el('select','cu-input');fillSelect(s1,'Choose a cuisine',parts[0]||'');s1.setAttribute('aria-label','Cuisine for '+p.name);
-        var s2=el('select','cu-input');fillSelect(s2,'Second cuisine (optional)',parts[1]||'');s2.setAttribute('aria-label','Second cuisine for '+p.name);
+        var ecats=(p.cats||[]).slice(), emap=parseCuisine(p.cuisine,ecats), esel={};
+        ecats.forEach(function(c){
+          var lab=el('label','cu-l');
+          lab.appendChild(el('span',null,ecats.length>1?catName(c)+' cuisine':'Cuisine'));
+          var sel=el('select','cu-input');fillSelect(sel,'Choose a cuisine',emap[c]||'');
+          sel.setAttribute('aria-label',catName(c)+' cuisine for '+p.name);
+          esel[c]=sel;lab.appendChild(sel);acts.appendChild(lab);
+          if(!focusEl)focusEl=sel;
+        });
         var sv=el('button','link','Save');sv.type='button';
         var cn=el('button','link','Cancel');cn.type='button';
-        sv.addEventListener('click',function(){saveCuisine(p.id,s1.value,s2.value)});
+        sv.addEventListener('click',function(){var v={};ecats.forEach(function(c){v[c]=esel[c].value});saveCuisine(p.id,ecats,v)});
         cn.addEventListener('click',function(){cuEditId=null;render()});
-        acts.appendChild(s1);acts.appendChild(s2);acts.appendChild(sv);acts.appendChild(cn);
-        focusEl=s1;
+        acts.appendChild(sv);acts.appendChild(cn);
       }else{
         var eb=el('button','link',p.cuisine?'Edit cuisine':'Add cuisine');eb.type='button';
         eb.addEventListener('click',function(){cuEditId=p.id;render()});
@@ -304,8 +337,9 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
       }
       li.appendChild(acts);
       var cu=el('span','cu');
-      cu.appendChild(el('b',null,'Cuisine: '));
-      cu.appendChild(document.createTextNode(p.cuisine||'not added yet'));
+      var multi=p.cuisine&&/^(Main|Side|Dessert): /.test(p.cuisine);
+      cu.appendChild(el('b',null,multi?'Cuisines: ':'Cuisine: '));
+      cu.appendChild(document.createTextNode(p.cuisine?(multi?p.cuisine.split('; ').join(' \u00b7 '):p.cuisine):'not added yet'));
       if(!p.cuisine)cu.className='cu none';
       li.appendChild(cu);
       var tags=el('span','tags');
@@ -322,11 +356,9 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     return m>=Math.max(2,Math.ceil((state.guests.length+1)/3));
   }
 
-  function saveCuisine(id,c1,c2){
-    var c=String(c1||'').trim();
-    if(!c){setStatus('Choose a cuisine type first.');return}
-    if(c2&&c2!==c)c=c+' / '+c2;
-    c=c.slice(0,60);
+  function saveCuisine(id,cats,vals){
+    for(var i=0;i<cats.length;i++){if(!vals[cats[i]]){setStatus('Choose a cuisine for the '+catName(cats[i]).toLowerCase()+' first.');return}}
+    var c=joinCuisine(cats,vals);
     run(function(){return call('PATCH','secret_dinner_guests?id=eq.'+encodeURIComponent(id),{cuisine:c})},'Saved.',function(){cuEditId=null;render()});
   }
 
@@ -334,8 +366,9 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
   function setBusy(on){busy=on;$('g-save').disabled=on}
 
   function resetForm(){
-    $('g-name').value='';$('g-cuisine').value='';$('g-cuisine2').value='';
+    $('g-name').value='';
     CATS.forEach(function(c){$('c-'+c.k).checked=false});
+    buildCuFields();
     EXTRAS.forEach(function(x){$('e-'+x.k).checked=false});
     
   }
@@ -358,13 +391,15 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     var cats=CATS.filter(function(c){return $('c-'+c.k).checked}).map(function(c){return c.k});
     var extras=EXTRAS.filter(function(x){return $('e-'+x.k).checked}).map(function(x){return x.k});
     if(!name){setStatus('Add your name first.');$('g-name').focus();return}
-    var cuisine=$('g-cuisine').value.trim().slice(0,60);
-    cats=cats.slice(0,1);
     if(!cats.length){setStatus('Pick main, side or dessert.');return}
-    if(cats[0]==='main'&&mainFull()){setStatus('Mains are full right now. Please pick a side or dessert.');return}
-    if(!cuisine){setStatus('Choose a cuisine type.');$('g-cuisine').focus();return}
-    var c2=$('g-cuisine2').value;
-    if(c2&&c2!==cuisine)cuisine=(cuisine+' / '+c2).slice(0,60);
+    if(cats.indexOf('main')>-1&&mainFull()){setStatus('Mains are full right now. Please pick a side or dessert.');return}
+    var vals={};
+    for(var i=0;i<cats.length;i++){
+      var v=$('g-cu-'+cats[i]).value;
+      if(!v){setStatus('Choose a cuisine for your '+catName(cats[i]).toLowerCase()+'.');$('g-cu-'+cats[i]).focus();return}
+      vals[cats[i]]=v;
+    }
+    var cuisine=joinCuisine(cats,vals);
     var row={name:name,party_size:count,cats:cats,extras:extras,cuisine:cuisine};
     run(function(){return call('POST','secret_dinner_guests',row)},"You're on the list.",resetForm);
   });
@@ -378,8 +413,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     return true;
   }
 
-  fillSelect($('g-cuisine'),'Choose a cuisine','');
-  fillSelect($('g-cuisine2'),'None','');
+  CATS.forEach(function(c){$('c-'+c.k).addEventListener('change',buildCuFields)});
   resetForm();
   checkClosed();
   $('empty').textContent='Loading the list...';
