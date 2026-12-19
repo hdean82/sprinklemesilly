@@ -335,7 +335,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
   function mainFull(ex){
     var m=0;state.guests.forEach(function(p){if(p.id!==ex&&(p.cats||[]).indexOf('main')>-1)m++});
     var total=state.guests.length+(ex?0:1);
-    return m>=Math.max(2,Math.ceil(total/3));
+    return m>=Math.max(3,Math.ceil(total/3));
   }
 
   function mainBlocked(){
