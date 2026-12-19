@@ -302,7 +302,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
       $('xl-'+x.k).className=names.length?'taken':'';
     });
 
-    var full=mainFull(editingId);
+    var full=mainBlocked();
     $('c-main').disabled=full;
     if(full&&$('c-main').checked){$('c-main').checked=false;buildCuFields()}
     $('cat-note').textContent=full?'Mains are full right now. Please pick a side or dessert.':'Mains are limited so we end up with sides and desserts too.';
@@ -336,6 +336,14 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     var m=0;state.guests.forEach(function(p){if(p.id!==ex&&(p.cats||[]).indexOf('main')>-1)m++});
     var total=state.guests.length+(ex?0:1);
     return m>=Math.max(2,Math.ceil(total/3));
+  }
+
+  function mainBlocked(){
+    if(editingId){
+      var me=state.guests.filter(function(q){return q.id===editingId})[0];
+      if(me&&(me.cats||[]).indexOf('main')>-1)return false;
+    }
+    return mainFull(editingId);
   }
 
   function startEdit(id){
@@ -386,7 +394,7 @@ summary{cursor:pointer;font-weight:600;font-size:.92rem}
     var extras=EXTRAS.filter(function(x){return $('e-'+x.k).checked}).map(function(x){return x.k});
     if(!name){setStatus('Add your name first.');$('g-name').focus();return}
     if(!cats.length){setStatus('Pick main, side or dessert.');return}
-    if(cats.indexOf('main')>-1&&mainFull(editingId)){setStatus('Mains are full right now. Please pick a side or dessert.');return}
+    if(cats.indexOf('main')>-1&&mainBlocked()){setStatus('Mains are full right now. Please pick a side or dessert.');return}
     var vals={};
     for(var i=0;i<cats.length;i++){
       var v=$('g-cu-'+cats[i]).value;
